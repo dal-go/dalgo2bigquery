@@ -3,7 +3,7 @@ module github.com/dal-go/dalgo2bigquery
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.103.1
+	github.com/dal-go/dalgo v0.104.1
 	github.com/dal-go/record v0.1.5
 	golang.org/x/sys v0.50.0
 	google.golang.org/api v0.317.0
@@ -23,6 +23,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.25 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
+	github.com/kr/text v0.2.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/strongo/random v0.0.3 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
