@@ -130,9 +130,13 @@ func migrationLegacyParseValue(d *json.Decoder, depth int) (any, error) {
 func TestMigrationParseParity(t *testing.T) {
 	inputs := []string{`null`, `[]`, `{}`, `{"x":9007199254740993,"n":1.2300e+4}`, `{"x":1,"x":2}`, `{"x":1,"\u0078":2}`, `{"x":{"a":1,"a":2}}`, `{"x":"\ud800"}`, `{"x":"\ud800\udc00"}`, `{"x":"<>&\u2028\u2029"}`, `{"x":1} {}`, `{"x":1}x`, `{"x":}`, `{"x"}`, `{"x":1,}`, ``, ` `, `1e9999`, `-0`, `{"x":"` + string([]byte{255}) + `"}`, strings.Repeat("[", MaxDepth+2) + strings.Repeat("]", MaxDepth+2)}
 	for depth := MaxDepth - 1; depth <= MaxDepth+2; depth++ {
-		for _, tail := range []string{"", " ", "]", "/", "x", ",", "0", "{}"} {
+		for _, tail := range []string{"", " ", "]", "}", "/", "x", ",", "0", "{}"} {
 			inputs = append(inputs, strings.Repeat("[", depth)+tail)
 		}
+	}
+	inputs = append(inputs, `{"x":1]`, `{"x":]`, `[}`, `[0}`, `{"x":[0}}`, `[{"x":0]]`)
+	for depth := MaxDepth - 1; depth <= MaxDepth+1; depth++ {
+		inputs = append(inputs, strings.Repeat(`{"x":`, depth)+`]`)
 	}
 	doc := `{"unicode":"é😀","items":[null,true,9007199254740993,1.2300e+4,{"a":[]}]}`
 	for i := 0; i <= len(doc); i++ {

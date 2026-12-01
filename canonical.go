@@ -98,7 +98,9 @@ func parseValue(d *jsontext.Decoder, depth int) (any, error) {
 	switch t.Kind() {
 	case '{':
 		m := map[string]any{}
-		for d.PeekKind() != '}' {
+		// Match encoding/json Decoder.More: either closer ends iteration;
+		// the closing-token check below rejects a mismatched closer.
+		for kind := d.PeekKind(); kind != '}' && kind != ']'; kind = d.PeekKind() {
 			k, e := d.ReadToken()
 			s := k.String()
 			if e != nil || k.Kind() != '"' {
@@ -120,7 +122,7 @@ func parseValue(d *jsontext.Decoder, depth int) (any, error) {
 		return m, nil
 	case '[':
 		a := []any{}
-		for d.PeekKind() != ']' {
+		for kind := d.PeekKind(); kind != '}' && kind != ']'; kind = d.PeekKind() {
 			v, e := parseValue(d, depth+1)
 			if e != nil {
 				return nil, e
