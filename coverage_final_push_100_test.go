@@ -969,7 +969,7 @@ func TestSourceRows_Cursor_LoadPage_And_VerifyFinal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur.Close)
 	if _, err := cur.Next(); errorCode(err) != "malformed_wire" {
 		t.Fatalf("expected malformed_wire for wrong kind, got %v", err)
 	}
@@ -1006,7 +1006,7 @@ func TestSourceRows_Cursor_LoadPage_And_VerifyFinal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur2.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur2.Close)
 	if _, err := cur2.Next(); errorCode(err) != "source_changed" {
 		t.Fatalf("expected source_changed for totalRows mismatch, got %v", err)
 	}
@@ -1045,7 +1045,7 @@ func TestSourceRows_Cursor_LoadPage_And_VerifyFinal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur3.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur3.Close)
 	// First row succeeds
 	if _, err := cur3.Next(); err != nil {
 		t.Fatal(err)

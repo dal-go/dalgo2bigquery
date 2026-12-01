@@ -117,14 +117,6 @@ type nilFromQuery struct {
 
 func (nilFromQuery) From() dal.FromSource { return nil }
 
-type dummyHavingQuery struct {
-	dal.StructuredQuery
-}
-
-func (dummyHavingQuery) Having() dal.Condition {
-	return dal.NewComparison(dal.NewFieldRef("", "col"), "=", dal.Constant{Value: "1"})
-}
-
 type nilBaseFromSource struct {
 	dal.FromSource
 }

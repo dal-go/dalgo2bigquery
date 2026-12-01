@@ -175,7 +175,7 @@ func (t *boundedTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	if req.Body != nil {
 		var e error
 		expected, e = io.ReadAll(io.LimitReader(req.Body, 256<<10+1))
-		req.Body.Close()
+		_ = req.Body.Close()
 		if e != nil || len(expected) > 256<<10 {
 			return nil, fail("invalid_input")
 		}
@@ -243,7 +243,7 @@ func (t *boundedTransport) validateResponse(resp *http.Response, e error) (*http
 			if e != nil {
 				return nil, fail("malformed_wire")
 			}
-			defer gz.Close()
+			defer func(cleanup func() error) { _ = cleanup() }(gz.Close)
 			reader = gz
 			resp.Header.Del("Content-Encoding")
 		}

@@ -315,7 +315,7 @@ func TestSourceRows_Cursor_VerifyFinal_ChangedBranches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur.Close)
 	// Next returns the 1 row
 	if _, err := cur.Next(); err != nil {
 		t.Fatal(err)
@@ -366,7 +366,7 @@ func TestSourceRows_Cursor_VerifyFinal_ChangedBranches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur2.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur2.Close)
 	if _, err := cur2.Next(); err != nil {
 		t.Fatal(err)
 	}

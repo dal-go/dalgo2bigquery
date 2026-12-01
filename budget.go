@@ -149,7 +149,7 @@ func (l *FileLedger) lock(name string) (*os.File, error) {
 	}
 	s, e := f.Stat()
 	if e != nil || !s.Mode().IsRegular() || !ledgerPrivateFile(f) {
-		f.Close()
+		_ = f.Close()
 		return nil, fail("invalid_input")
 	}
 	return f, nil
@@ -166,7 +166,7 @@ func (l *FileLedger) lease(ctx context.Context, id string) (func(), error) {
 		return nil, e
 	}
 	if e = ledgerLock(f, true); e != nil {
-		f.Close()
+		_ = f.Close()
 		return nil, fail("local_stopped")
 	}
 	return func() { _ = ledgerUnlock(f); _ = f.Close() }, nil
@@ -181,11 +181,11 @@ func (l *FileLedger) updateContext(ctx context.Context, fn func(*ledgerState) er
 	if e != nil {
 		return e
 	}
-	defer lock.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(lock.Close)
 	if e = ledgerLockContext(ctx, lock); e != nil {
 		return e
 	}
-	defer ledgerUnlock(lock)
+	defer func() { _ = ledgerUnlock(lock) }()
 	state, e := l.readState(ctx)
 	if e != nil {
 		return e
@@ -205,7 +205,7 @@ func (l *FileLedger) updateContext(ctx context.Context, fn func(*ledgerState) er
 		return fail("invalid_input")
 	}
 	name := temp.Name()
-	defer os.Remove(name)
+	defer func(path string) { _ = os.Remove(path) }(name)
 	if e = ledgerSecureTemp(temp); e == nil {
 		_, e = temp.Write(data)
 	}
@@ -260,11 +260,11 @@ func (l *FileLedger) readState(ctx context.Context) (ledgerState, error) {
 	if e == nil {
 		s, se := f.Stat()
 		if se != nil || !s.Mode().IsRegular() || !ledgerPrivateFile(f) || s.Size() > 64<<20 {
-			f.Close()
+			_ = f.Close()
 			return state, fail("invalid_input")
 		}
 		e = decodeFirstJSON(f, &state)
-		f.Close()
+		_ = f.Close()
 		if e != nil || state.Version != 1 || state.Runs == nil || state.Previews == nil {
 			return state, fail("invalid_input")
 		}

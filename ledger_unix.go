@@ -54,7 +54,7 @@ func ledgerSyncDir(dir string) error {
 	if e != nil {
 		return fail("invalid_input")
 	}
-	defer f.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(f.Close)
 	if e = ledgerSync(f); e != nil {
 		return fail("invalid_input")
 	}

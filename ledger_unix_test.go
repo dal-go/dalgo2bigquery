@@ -32,7 +32,7 @@ func TestLedgerUnix_PrivatePathAndOperations(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(f.Close)
 
 	if !ledgerPrivateFile(f) {
 		t.Fatal("expected file to be private 0600")
@@ -57,14 +57,14 @@ func TestLedgerUnix_PrivatePathAndOperations(t *testing.T) {
 		t.Fatal(err)
 	}
 	tempName := temp.Name()
-	defer os.Remove(tempName)
-	temp.Close()
+	defer func(path string) { _ = os.Remove(path) }(tempName)
+	_ = temp.Close()
 
 	dest := filepath.Join(dir, "session-renamed.json")
 	if err := ledgerReplace(tempName, dest); err != nil {
 		t.Fatal(err)
 	}
-	defer os.Remove(dest)
+	defer func(path string) { _ = os.Remove(path) }(dest)
 
 	// Sync non-existent dir
 	if err := ledgerSyncDir(filepath.Join(dir, "absent-dir")); errorCode(err) != "invalid_input" {

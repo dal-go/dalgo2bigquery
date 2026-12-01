@@ -230,9 +230,10 @@ func TestObserveConfiguredRejectsChangedMetadata(t *testing.T) {
 				}
 				if strings.HasSuffix(req.URL.Path, "/tables/tbl") {
 					raw := observedTable
-					if name == "schema" {
+					switch name {
+					case "schema":
 						raw = strings.Replace(raw, `"INTEGER"`, `"STRING"`, 1)
-					} else if name == "view" {
+					case "view":
 						raw = strings.Replace(raw, `"TABLE"`, `"VIEW"`, 1)
 					}
 					return response(raw), nil

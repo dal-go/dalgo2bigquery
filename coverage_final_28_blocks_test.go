@@ -244,7 +244,7 @@ func TestSourceSchema_And_Rows_SourceGetFn_Branches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("OpenSourceRows failed: %v", err)
 	}
-	defer cur.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur.Close)
 	sourceGetFn = func(d *sourceDatabase, ctx context.Context, p Principal, call func(sdkAPI) error) (map[string]any, int64, error) {
 		return map[string]any{
 			"kind": "bigquery#tableDataList",
@@ -286,7 +286,7 @@ func TestSourceSchema_And_Rows_SourceGetFn_Branches(t *testing.T) {
 	if err != nil {
 		t.Fatalf("OpenSourceRows failed: %v", err)
 	}
-	defer cur2.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur2.Close)
 	sourceGetFn = func(d *sourceDatabase, ctx context.Context, p Principal, call func(sdkAPI) error) (map[string]any, int64, error) {
 		return map[string]any{
 			"kind":             "bigquery#tableDataList",

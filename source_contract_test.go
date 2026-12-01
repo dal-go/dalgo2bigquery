@@ -99,7 +99,7 @@ func TestReadOnlySourceSchemaAndPages(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer cursor.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cursor.Close)
 	first, e := cursor.Next()
 	if e != nil {
 		t.Fatal(e)
@@ -193,7 +193,7 @@ func TestReadOnlySourcePageFailuresAreNotEOF(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer cursor.Close()
+			defer func(cleanup func() error) { _ = cleanup() }(cursor.Close)
 			var terminal error
 			for i := 0; i < 4; i++ {
 				_, terminal = cursor.Next()
@@ -370,7 +370,7 @@ func TestReadOnlySourceCumulativeCursorBounds(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer cursor.Close()
+			defer func(cleanup func() error) { _ = cleanup() }(cursor.Close)
 			if tc.firstGood {
 				if _, e := cursor.Next(); e != nil {
 					t.Fatalf("first row: %v", e)
@@ -416,7 +416,7 @@ func TestReadOnlySourceCursorStopsAfterCloseCancellationOrIdentityChange(t *test
 			if e != nil {
 				t.Fatal(e)
 			}
-			defer cursor.Close()
+			defer func(cleanup func() error) { _ = cleanup() }(cursor.Close)
 			if _, e := cursor.Next(); e != nil {
 				t.Fatalf("first row: %v", e)
 			}
@@ -482,7 +482,7 @@ func TestReadOnlySourceEmptyInventoryAndTable(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	defer cursor.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cursor.Close)
 	if _, e := cursor.Next(); !errors.Is(e, io.EOF) {
 		t.Fatalf("empty table: %v", e)
 	}
