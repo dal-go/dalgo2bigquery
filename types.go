@@ -2,7 +2,6 @@ package bigquery
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"time"
 )
@@ -205,13 +204,13 @@ type Config struct {
 	Clock     Clock
 }
 
-var jsonMarshal = json.Marshal
+var jsonMarshal = marshalJSON
 
 func jsonCopy[T any](v T) (T, error) {
 	var out T
 	b, e := jsonMarshal(v)
 	if e == nil {
-		e = json.Unmarshal(b, &out)
+		e = unmarshalJSON(b, &out)
 	}
 	if e != nil {
 		return out, fail("invalid_input")

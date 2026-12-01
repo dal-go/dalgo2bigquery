@@ -189,7 +189,7 @@ func TestReader_Ensure_ContextCanceledDuringSleep(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	_, _, err = run.Next()
 	if err == nil {
@@ -307,7 +307,7 @@ func TestSourceRowCursor_LoadPage_Errors(t *testing.T) {
 	if err != nil {
 		t.Fatalf("open err: %v", err)
 	}
-	defer cur1.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur1.Close)
 	if _, err := cur1.Next(); errorCode(err) != "source_changed" {
 		t.Fatalf("expected source_changed for totalRows != expected, got %v", err)
 	}
@@ -321,7 +321,7 @@ func TestSourceRowCursor_LoadPage_Errors(t *testing.T) {
 		})
 	})
 	cur2, _ := db2.OpenSourceRows(context.Background(), ptr(dal.NewCollectionRef("sample", "", nil)))
-	defer cur2.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur2.Close)
 	if _, err := cur2.Next(); errorCode(err) != "malformed_wire" {
 		t.Fatalf("expected malformed_wire for invalid rows type, got %v", err)
 	}
@@ -338,7 +338,7 @@ func TestSourceRowCursor_LoadPage_Errors(t *testing.T) {
 		})
 	})
 	cur3, _ := db3.OpenSourceRows(context.Background(), ptr(dal.NewCollectionRef("sample", "", nil)))
-	defer cur3.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur3.Close)
 	if _, err := cur3.Next(); errorCode(err) != "source_changed" {
 		t.Fatalf("expected source_changed when rows exceed expected, got %v", err)
 	}
@@ -353,7 +353,7 @@ func TestSourceRowCursor_LoadPage_Errors(t *testing.T) {
 		})
 	})
 	cur4, _ := db4.OpenSourceRows(context.Background(), ptr(dal.NewCollectionRef("sample", "", nil)))
-	defer cur4.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur4.Close)
 	if _, err := cur4.Next(); errorCode(err) != "malformed_wire" {
 		t.Fatalf("expected malformed_wire for invalid pageToken, got %v", err)
 	}
@@ -399,7 +399,7 @@ func TestSourceRowCursor_VerifyFinal_FieldsChanged(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer cur.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(cur.Close)
 	if _, err := cur.Next(); err != nil {
 		t.Fatal(err)
 	}

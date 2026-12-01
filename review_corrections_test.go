@@ -325,8 +325,8 @@ func TestLedgerReservationWaitHonorsOriginalDeadline(t *testing.T) {
 	if e = ledgerLock(lock, true); e != nil {
 		t.Fatal(e)
 	}
-	defer lock.Close()
-	defer ledgerUnlock(lock)
+	defer func(cleanup func() error) { _ = cleanup() }(lock.Close)
+	defer func() { _ = ledgerUnlock(lock) }()
 	started := time.Now()
 	_, e = c.Execute(context.Background(), a)
 	if errorCode(e) != "local_stopped" {

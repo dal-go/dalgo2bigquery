@@ -155,11 +155,12 @@ func NormalizeScalar(field Field, value any) (Cell, error) {
 		}
 		cell.Value = float64Text(f)
 	case "BOOL":
-		if s == "true" {
+		switch s {
+		case "true":
 			cell.Value = true
-		} else if s == "false" {
+		case "false":
 			cell.Value = false
-		} else {
+		default:
 			return Cell{}, fail("unsupported_value")
 		}
 	case "BYTES":

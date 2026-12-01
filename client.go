@@ -2,7 +2,6 @@ package bigquery
 
 import (
 	"context"
-	"encoding/json"
 	bq "google.golang.org/api/bigquery/v2"
 	"net/http"
 	"strconv"
@@ -59,7 +58,7 @@ func (c *Client) validatePlan(plan ReadPlan) (SourceProfile, ReadPlan, error) {
 	if !ok || plan.Version != 1 || plan.Limit < 1 || plan.Limit > 10000 || len(plan.Projection) < 1 || len(plan.Projection) > 128 || len(plan.Order) > 16 || len(plan.Parameters) > 128 {
 		return p, plan, fail("invalid_input")
 	}
-	raw, _ := json.Marshal(plan)
+	raw, _ := marshalJSON(plan)
 	if len(raw) > 256<<10 {
 		return p, plan, fail("invalid_input")
 	}

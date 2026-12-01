@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"errors"
 	"io"
 	"net/http"
@@ -470,8 +471,8 @@ func TestCanonical_ParseJSONAndSurrogates(t *testing.T) {
 		t.Fatalf("expected malformed_wire on }, got %v", err)
 	}
 	// parseValue directly on closing delimiter (covers line 142)
-	decClosed := json.NewDecoder(strings.NewReader("{}"))
-	_, _ = decClosed.Token() // consumes '{'
+	decClosed := jsontext.NewDecoder(strings.NewReader("{}"))
+	_, _ = decClosed.ReadToken() // consumes '{'
 	if _, err := parseValue(decClosed, 0); errorCode(err) != "malformed_wire" {
 		t.Fatalf("expected malformed_wire on parseValue Delim('}'), got %v", err)
 	}

@@ -7,6 +7,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"encoding/json/jsontext"
 	"fmt"
 	"io"
 	"sort"
@@ -37,13 +38,13 @@ func ParseJSON(raw []byte, limit int) (any, error) {
 	if !utf8.Valid(raw) || !validSurrogates(raw) {
 		return nil, fail("malformed_wire")
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.UseNumber()
+	// The recursive parser rejects decoded duplicate names itself, as before.
+	dec := jsontext.NewDecoder(bytes.NewReader(raw), jsontext.AllowDuplicateNames(true))
 	value, err := parseValue(dec, 0)
 	if err != nil {
 		return nil, err
 	}
-	if _, err = dec.Token(); err != io.EOF {
+	if _, err = dec.ReadToken(); err != io.EOF {
 		return nil, fail("malformed_wire")
 	}
 	return value, nil
@@ -86,21 +87,23 @@ func validSurrogates(raw []byte) bool {
 	}
 	return true
 }
-func parseValue(d *json.Decoder, depth int) (any, error) {
+func parseValue(d *jsontext.Decoder, depth int) (any, error) {
 	if depth > MaxDepth {
 		return nil, fail("response_limit")
 	}
-	t, e := d.Token()
+	t, e := d.ReadToken()
 	if e != nil {
 		return nil, fail("malformed_wire")
 	}
-	switch t {
-	case json.Delim('{'):
+	switch t.Kind() {
+	case '{':
 		m := map[string]any{}
-		for d.More() {
-			k, e := d.Token()
-			s, ok := k.(string)
-			if e != nil || !ok {
+		// Match encoding/json Decoder.More: either closer ends iteration;
+		// the closing-token check below rejects a mismatched closer.
+		for kind := d.PeekKind(); kind != '}' && kind != ']'; kind = d.PeekKind() {
+			k, e := d.ReadToken()
+			s := k.String()
+			if e != nil || k.Kind() != '"' {
 				return nil, fail("malformed_wire")
 			}
 			if _, exists := m[s]; exists {
@@ -112,31 +115,36 @@ func parseValue(d *json.Decoder, depth int) (any, error) {
 			}
 			m[s] = v
 		}
-		end, e := d.Token()
-		if e != nil || end != json.Delim('}') {
+		end, e := d.ReadToken()
+		if e != nil || end.Kind() != '}' {
 			return nil, fail("malformed_wire")
 		}
 		return m, nil
-	case json.Delim('['):
+	case '[':
 		a := []any{}
-		for d.More() {
+		for kind := d.PeekKind(); kind != '}' && kind != ']'; kind = d.PeekKind() {
 			v, e := parseValue(d, depth+1)
 			if e != nil {
 				return nil, e
 			}
 			a = append(a, v)
 		}
-		end, e := d.Token()
-		if e != nil || end != json.Delim(']') {
+		end, e := d.ReadToken()
+		if e != nil || end.Kind() != ']' {
 			return nil, fail("malformed_wire")
 		}
 		return a, nil
 	}
-	switch t.(type) {
-	case string, bool, json.Number:
-		return t, nil
-	}
-	if t == nil {
+	switch t.Kind() {
+	case '"':
+		return t.String(), nil
+	case '0':
+		return json.Number(t.String()), nil
+	case 't':
+		return true, nil
+	case 'f':
+		return false, nil
+	case 'n':
 		return nil, nil
 	}
 	return nil, fail("malformed_wire")

@@ -242,7 +242,7 @@ func sourceDecodeRow(raw any, fields []Field) (dbschema.SourceRow, error) {
 		if e != nil {
 			return dbschema.SourceRow{}, e
 		}
-		var result any = normalized.Value
+		var result = normalized.Value
 		if normalized.Value != nil {
 			s, ok := normalized.Value.(string)
 			switch fields[i].Type {

@@ -116,8 +116,8 @@ func TestBudget_FileLedger_Branches(t *testing.T) {
 		t.Fatal(err)
 	}
 	tmpFileName := tmpFile.Name()
-	tmpFile.Close()
-	defer os.Remove(tmpFileName)
+	_ = tmpFile.Close()
+	defer func(path string) { _ = os.Remove(path) }(tmpFileName)
 
 	if _, err := NewFileLedger(tmpFileName); errorCode(err) != "invalid_input" {
 		t.Fatalf("expected invalid_input when ledger path is a file, got %v", err)
@@ -285,8 +285,8 @@ func TestBudget_ClientRunMethods(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.Remove(tmpFile.Name())
-	defer tmpFile.Close()
+	defer func(path string) { _ = os.Remove(path) }(tmpFile.Name())
+	defer func(cleanup func() error) { _ = cleanup() }(tmpFile.Close)
 
 	if err := ledgerLockContext(canceledCtx, tmpFile); errorCode(err) != "local_stopped" || err.(*Error).Reason != "deadline" {
 		t.Fatalf("expected local_stopped/deadline from ledgerLockContext on canceled context, got %v", err)
@@ -313,7 +313,7 @@ func TestBudget_LockContext_CanceledInSelect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer tmpF.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(tmpF.Close)
 	if err := ledgerLockContext(waitCtx, tmpF); errorCode(err) != "local_stopped" || err.(*Error).Reason != "deadline" {
 		t.Fatalf("expected local_stopped/deadline when canceled in select, got %v", err)
 	}
@@ -424,8 +424,8 @@ func TestBudget_FileLedger_AdditionalBranches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.Remove(tmp.Name())
-	tmp.Close()
+	defer func(path string) { _ = os.Remove(path) }(tmp.Name())
+	_ = tmp.Close()
 	if _, err := NewFileLedger(tmp.Name()); errorCode(err) != "invalid_input" {
 		t.Fatalf("expected invalid_input for non-directory, got %v", err)
 	}
@@ -440,7 +440,7 @@ func TestBudget_FileLedger_AdditionalBranches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func(path string) { _ = os.RemoveAll(path) }(tmpDir)
 	_ = os.Chmod(tmpDir, 0755)
 	if _, err := NewFileLedger(tmpDir); errorCode(err) != "invalid_input" {
 		t.Fatalf("expected invalid_input for 0755 directory, got %v", err)
@@ -487,7 +487,7 @@ func TestBudget_FileLedger_AdditionalBranches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer lockFd.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(lockFd.Close)
 	if err := ledgerLock(lockFd, true); err != nil {
 		t.Fatal(err)
 	}

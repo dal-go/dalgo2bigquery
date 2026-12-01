@@ -2,7 +2,6 @@ package bigquery
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"regexp"
 	"strings"
@@ -89,7 +88,7 @@ var discoveryLocation = regexp.MustCompile(`^(US|EU|[a-z][a-z0-9]*(-[a-z0-9]+)+)
 
 var (
 	discoveryObjectFn        = object
-	discoveryMarshalFn       = json.Marshal
+	discoveryMarshalFn       = marshalJSON
 	discoveryCanonicalJSONFn = CanonicalJSON
 )
 
@@ -295,15 +294,16 @@ func (g discoveryGate) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.Method != "GET" || req.Body != nil || req.URL.Scheme != "https" || req.URL.Host != "bigquery.googleapis.com" || req.URL.User != nil || req.URL.Fragment != "" || req.URL.EscapedPath() != req.URL.Path {
 		return nil, fail("invalid_input")
 	}
-	if req.URL.Path == path {
+	switch req.URL.Path {
+	case path:
 		if q.Get("datasetView") != "METADATA" {
 			return nil, fail("invalid_input")
 		}
-	} else if req.URL.Path == path+"/tables/"+l.TableID {
+	case path + "/tables/" + l.TableID:
 		if q.Get("view") != "STORAGE_STATS" {
 			return nil, fail("invalid_input")
 		}
-	} else {
+	default:
 		return nil, fail("invalid_input")
 	}
 	for k, values := range q {

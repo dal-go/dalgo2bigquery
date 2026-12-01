@@ -284,7 +284,7 @@ func TestJobs_ExecuteQueryToRecordsetReader(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected success, got %v", err)
 	}
-	defer reader.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(reader.Close)
 }
 
 func TestJobs_FindJob_And_CaptureJob(t *testing.T) {
@@ -306,7 +306,7 @@ func TestJobs_FindJob_And_CaptureJob(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// 2. captureJob with invalid job reference
 	if err := c.captureJob(context.Background(), run.id, map[string]any{"jobReference": "not-a-map"}); errorCode(err) != "malformed_wire" {
@@ -392,7 +392,7 @@ func TestJobs_Execute_ValidationAndErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rUsed.Close()
+	_ = rUsed.Close()
 	if _, err := c.Execute(context.Background(), appUsed); errorCode(err) != "approval_required" {
 		t.Fatalf("expected approval_required on already used preview, got %v", err)
 	}
@@ -423,7 +423,7 @@ func TestJobs_Execute_ValidationAndErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer rB1.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(rB1.Close)
 
 	// In the ledger, modify rB1 reservation to exhaust budget
 	_ = cBudget.ledger.updateContext(context.Background(), func(s *ledgerState) error {
@@ -649,7 +649,7 @@ func TestJobs_Status_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	job := JobRef{ProjectID: "job-project", JobID: "j", Location: "EU"}
 
@@ -801,7 +801,7 @@ func TestJobs_CancelJob_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	job := JobRef{ProjectID: "job-project", JobID: "j", Location: "EU"}
 
@@ -890,7 +890,7 @@ func TestReader_LoadPage_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// 1. Unknown fields in response
 	badFields := map[string]any{"jobReference": map[string]any{"projectId": "job-project", "jobId": "j", "location": "EU"}, "jobComplete": true, "unapproved": true}
@@ -1005,7 +1005,7 @@ func TestReader_Ensure_And_CommitDelivery(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// 1. ensure() when context canceled -> local_stopped
 	canceledCtx, cancel := context.WithCancel(context.Background())
@@ -1102,7 +1102,7 @@ func TestReader_Next_And_NextPage_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// Next() sets mode = "row"
 	_, _, err = run.Next()
@@ -1123,7 +1123,7 @@ func TestReader_Next_And_NextPage_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run2.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run2.Close)
 
 	// NextPage() sets mode = "page"
 	_, err = run2.NextPage()
@@ -1165,7 +1165,7 @@ func TestReader_Next_And_NextPage_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run3.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run3.Close)
 
 	// First NextPage on empty dataset delivers empty page
 	page, err := run3.NextPage()
@@ -1189,7 +1189,7 @@ func TestReader_Resume_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// Get a valid page to establish cursor
 	page, err := run.NextPage()
@@ -1264,7 +1264,7 @@ func TestReader_Resume_Exhaustive(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Resume failed without page digest: %v", err)
 	}
-	defer resumedRun.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(resumedRun.Close)
 }
 
 // Not parallel: temporarily replaces package-level hooks (loadRunFn, mutateRunContextFn, ledgerLeaseFn, canonicalJSONFn).
@@ -1296,7 +1296,7 @@ func TestJobs_Reader_Isolated_Hooks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	job := *run.Receipt().Job
 
@@ -1843,7 +1843,7 @@ func TestJobs_Reader_RemainingEdgeCases(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer run.Close()
+	defer func(cleanup func() error) { _ = cleanup() }(run.Close)
 
 	// 1. loadPage when record.Receipt.Job == nil
 	noJobRun := newRun(c, context.Background(), "no-job-run")
