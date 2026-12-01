@@ -3,7 +3,6 @@ package bigquery
 import (
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"time"
 )
 
@@ -56,7 +55,7 @@ func (c *Client) RebindJob(ctx context.Context, receipt Receipt, encoded string)
 	// Cursor authority is ledger-backed; even a correctly signed older generation
 	// or offset cannot win a concurrent rebind/delivery race.
 	if rr.Cursor != nil {
-		raw, _ := json.Marshal(rr.Cursor)
+		raw, _ := marshalJSON(rr.Cursor)
 		if encoded != base64.RawURLEncoding.EncodeToString(raw) {
 			return RebindResult{}, fail("cursor_invalid")
 		}
@@ -113,7 +112,7 @@ func (c *Client) RebindJob(ctx context.Context, receipt Receipt, encoded string)
 		} else {
 			current.Cursor = &cursorState{1, rr.Receipt.RunID, *rr.Receipt.Job, rr.Preview.Plan.Digest, rr.Receipt.SchemaDigest, identity.Principal, rr.PageToken, rr.Receipt.Bounds.PageSize, rr.Offset, rr.PageDigest, rr.PageOrdinal, rr.Receipt.Counters, opaqueID()}
 		}
-		raw, _ := json.Marshal(current.Cursor)
+		raw, _ := marshalJSON(current.Cursor)
 		result = RebindResult{current.Receipt, base64.RawURLEncoding.EncodeToString(raw)}
 		return nil
 	})

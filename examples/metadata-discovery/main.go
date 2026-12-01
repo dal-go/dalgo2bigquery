@@ -7,6 +7,8 @@ import (
 	"context"
 	"embed"
 	"encoding/json"
+	"encoding/json/jsontext"
+	jsonv2 "encoding/json/v2"
 	"errors"
 	"flag"
 	"fmt"
@@ -64,7 +66,7 @@ func run(ctx context.Context, args []string, factory operatorFactory, output io.
 	if e != nil {
 		return e
 	}
-	return json.NewEncoder(output).Encode(observation)
+	return jsonv2.MarshalEncode(jsontext.NewEncoder(output, json.DefaultOptionsV1()), observation)
 }
 
 type fixtureProvider struct{ identity bigquery.Identity }

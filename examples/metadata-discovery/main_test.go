@@ -114,3 +114,21 @@ func TestMain_SuccessAndFailure(t *testing.T) {
 		t.Fatalf("expected exit(1), got exitCalled=%v code=%d", exitCalled, exitCode)
 	}
 }
+
+func TestMigrationFixtureWire(t *testing.T) {
+	var out bytes.Buffer
+	if e := run(context.Background(), []string{"--fixture", "--source", "fixture-source"}, nil, &out); e != nil {
+		t.Fatal(e)
+	}
+	var value bigquery.PublicDiscovery
+	if e := json.Unmarshal(out.Bytes(), &value); e != nil {
+		t.Fatal(e)
+	}
+	var want bytes.Buffer
+	if e := json.NewEncoder(&want).Encode(value); e != nil {
+		t.Fatal(e)
+	}
+	if !bytes.Equal(out.Bytes(), want.Bytes()) {
+		t.Fatalf("wire %q want legacy %q", out.Bytes(), want.Bytes())
+	}
+}

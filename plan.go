@@ -1,7 +1,6 @@
 package bigquery
 
 import (
-	"encoding/json"
 	"github.com/dal-go/dalgo/dal"
 	"reflect"
 	"regexp"
@@ -410,7 +409,7 @@ func renderPredicate(p Predicate, params []Parameter) (string, error) {
 	return "", fail("invalid_input")
 }
 func equalJSON(a, b any) bool {
-	aa, _ := json.Marshal(a)
-	bb, _ := json.Marshal(b)
+	aa, _ := marshalJSON(a)
+	bb, _ := marshalJSON(b)
 	return string(aa) == string(bb)
 }

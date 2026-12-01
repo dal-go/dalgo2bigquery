@@ -90,6 +90,9 @@ func TestHandlerActualPreviewExecutePageStatus(t *testing.T) {
 		if recorder.Code != 200 {
 			t.Fatal(path, recorder.Code, recorder.Body.String())
 		}
+		if !bytes.HasSuffix(recorder.Body.Bytes(), []byte("\n")) {
+			t.Fatal("legacy response newline missing")
+		}
 		if e = json.Unmarshal(recorder.Body.Bytes(), output); e != nil {
 			t.Fatal(e)
 		}
@@ -565,5 +568,24 @@ func TestHandler_ResumeExpiredReturnsRunWithError(t *testing.T) {
 	}
 	if err := json.Unmarshal(rec.Body.Bytes(), &pageResp); err != nil || pageResp.Result == nil {
 		t.Fatalf("expected receipt in error response, got %s", rec.Body.String())
+	}
+}
+
+func TestMigrationErrorWire(t *testing.T) {
+	c, plan, _ := newTestClient(t)
+	h, e := NewHandler(Config{Client: c, Plan: plan})
+	if e != nil {
+		t.Fatal(e)
+	}
+	r := httptest.NewRequest("POST", "/preview", strings.NewReader("{}"))
+	r.RemoteAddr = "192.0.2.1:1234"
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, r)
+	var want bytes.Buffer
+	if e = json.NewEncoder(&want).Encode(map[string]any{"error": "invalid_input", "result": nil}); e != nil {
+		t.Fatal(e)
+	}
+	if w.Code != 400 || !bytes.Equal(w.Body.Bytes(), want.Bytes()) {
+		t.Fatalf("error wire %d %q want %q", w.Code, w.Body.Bytes(), want.Bytes())
 	}
 }

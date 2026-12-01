@@ -2,7 +2,6 @@ package bigquery
 
 import (
 	"context"
-	"encoding/json"
 	"net/http"
 	"regexp"
 	"strings"
@@ -89,7 +88,7 @@ var discoveryLocation = regexp.MustCompile(`^(US|EU|[a-z][a-z0-9]*(-[a-z0-9]+)+)
 
 var (
 	discoveryObjectFn        = object
-	discoveryMarshalFn       = json.Marshal
+	discoveryMarshalFn       = marshalJSON
 	discoveryCanonicalJSONFn = CanonicalJSON
 )
 

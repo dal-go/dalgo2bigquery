@@ -6,6 +6,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"encoding/json/jsontext"
+	jsonv2 "encoding/json/v2"
 	bigquery "github.com/dal-go/dalgo2bigquery"
 	"io"
 	"net"
@@ -36,10 +38,10 @@ func NewHandler(cfg Config) (http.Handler, error) {
 					code = safe.Code
 				}
 				w.WriteHeader(http.StatusBadRequest)
-				_ = json.NewEncoder(w).Encode(map[string]any{"error": code, "result": v})
+				_ = jsonv2.MarshalEncode(jsontext.NewEncoder(w, json.DefaultOptionsV1()), map[string]any{"error": code, "result": v})
 				return
 			}
-			_ = json.NewEncoder(w).Encode(v)
+			_ = jsonv2.MarshalEncode(jsontext.NewEncoder(w, json.DefaultOptionsV1()), v)
 		}
 		host, _, e := net.SplitHostPort(r.RemoteAddr)
 		if e != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
@@ -68,9 +70,7 @@ func NewHandler(cfg Config) (http.Handler, error) {
 			return
 		}
 		decode := func(v any) error {
-			d := json.NewDecoder(bytes.NewReader(raw))
-			d.DisallowUnknownFields()
-			if e := d.Decode(v); e != nil {
+			if e := jsonv2.UnmarshalDecode(jsontext.NewDecoder(bytes.NewReader(raw), json.DefaultOptionsV1()), v, json.DefaultOptionsV1(), jsonv2.RejectUnknownMembers(true)); e != nil {
 				return &bigquery.Error{Code: "invalid_input"}
 			}
 			return nil

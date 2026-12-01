@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/rand"
 	"encoding/hex"
-	"encoding/json"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -197,7 +196,7 @@ func (l *FileLedger) updateContext(ctx context.Context, fn func(*ledgerState) er
 	if e = fn(&state); e != nil {
 		return e
 	}
-	data, e := json.Marshal(state)
+	data, e := marshalJSON(state)
 	if e != nil || len(data) > 64<<20 {
 		return fail("response_limit")
 	}
@@ -264,9 +263,7 @@ func (l *FileLedger) readState(ctx context.Context) (ledgerState, error) {
 			f.Close()
 			return state, fail("invalid_input")
 		}
-		dec := json.NewDecoder(f)
-		dec.DisallowUnknownFields()
-		e = dec.Decode(&state)
+		e = decodeFirstJSON(f, &state)
 		f.Close()
 		if e != nil || state.Version != 1 || state.Runs == nil || state.Previews == nil {
 			return state, fail("invalid_input")

@@ -2,7 +2,6 @@ package bigquery
 
 import (
 	"context"
-	"encoding/json"
 	"strconv"
 	"strings"
 	"time"
@@ -426,7 +425,7 @@ func (c *Client) observe(ctx context.Context, p SourceProfile, s *operationScope
 	return o, e
 }
 func schemaDigest(fs []Field) string {
-	b, _ := json.Marshal(fs)
+	b, _ := marshalJSON(fs)
 	v, _ := ParseJSON(b, MaxResponseBytes)
 	d, _ := canonical(v)
 	return hashBytes(d)

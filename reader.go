@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
-	"encoding/json"
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo/recordset"
 	"sync"
@@ -158,7 +157,7 @@ func (r *Run) loadPage(ctx context.Context, m map[string]any, token *string, ref
 		r.done = false
 		return nil
 	}
-	bytes, e := json.Marshal(rawRows)
+	bytes, e := marshalJSON(rawRows)
 	if e != nil {
 		return fail("malformed_wire")
 	}
@@ -378,7 +377,7 @@ func (r *Run) commitDelivery(n int) (string, error) {
 		return "", e
 	}
 	r.index += n
-	raw, _ := json.Marshal(cursor)
+	raw, _ := marshalJSON(cursor)
 	return base64.RawURLEncoding.EncodeToString(raw), nil
 }
 func (r *Run) Cursor() (string, error) {
@@ -389,7 +388,7 @@ func (r *Run) Cursor() (string, error) {
 	if rr.Cursor == nil {
 		return "", fail("cursor_invalid")
 	}
-	raw, _ := json.Marshal(rr.Cursor)
+	raw, _ := marshalJSON(rr.Cursor)
 	return base64.RawURLEncoding.EncodeToString(raw), nil
 }
 func (r *Run) Next() (recordset.Row, recordset.Recordset, error) {
@@ -489,9 +488,7 @@ func (c *Client) Resume(ctx context.Context, receipt Receipt, encoded string) (*
 		return nil, fail("cursor_invalid")
 	}
 	var cursor cursorState
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	if e = dec.Decode(&cursor); e != nil {
+	if e = decodeFirstJSON(bytes.NewReader(raw), &cursor); e != nil {
 		return nil, fail("cursor_invalid")
 	}
 	rr, e := loadRunFn(c, receipt.RunID)
