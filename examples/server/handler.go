@@ -38,10 +38,10 @@ func NewHandler(cfg Config) (http.Handler, error) {
 					code = safe.Code
 				}
 				w.WriteHeader(http.StatusBadRequest)
-				_ = jsonv2.MarshalEncode(jsontext.NewEncoder(w, json.DefaultOptionsV1()), map[string]any{"error": code, "result": v})
+				_ = writeJSON(w, map[string]any{"error": code, "result": v})
 				return
 			}
-			_ = jsonv2.MarshalEncode(jsontext.NewEncoder(w, json.DefaultOptionsV1()), v)
+			_ = writeJSON(w, v)
 		}
 		host, _, e := net.SplitHostPort(r.RemoteAddr)
 		if e != nil || net.ParseIP(host) == nil || !net.ParseIP(host).IsLoopback() {
@@ -192,4 +192,16 @@ func Serve(ctx context.Context, address string, handler http.Handler) error {
 		return nil
 	}
 	return e
+}
+
+// writeJSON retains Encoder.Encode's serialize-before-write boundary, newline,
+// single Write call, and propagation of the writer's error (not its count).
+func writeJSON(w io.Writer, value any) error {
+	data, err := jsonv2.Marshal(value, json.DefaultOptionsV1())
+	if err != nil {
+		return err
+	}
+	data = append(data, '\n')
+	_, err = w.Write(data)
+	return err
 }

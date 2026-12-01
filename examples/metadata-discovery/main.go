@@ -7,7 +7,6 @@ import (
 	"context"
 	"embed"
 	"encoding/json"
-	"encoding/json/jsontext"
 	jsonv2 "encoding/json/v2"
 	"errors"
 	"flag"
@@ -66,7 +65,7 @@ func run(ctx context.Context, args []string, factory operatorFactory, output io.
 	if e != nil {
 		return e
 	}
-	return jsonv2.MarshalEncode(jsontext.NewEncoder(output, json.DefaultOptionsV1()), observation)
+	return writeJSON(output, observation)
 }
 
 type fixtureProvider struct{ identity bigquery.Identity }
@@ -112,4 +111,16 @@ func main() {
 		fmt.Fprintln(os.Stderr, "metadata-discovery:", e)
 		exit(1)
 	}
+}
+
+// writeJSON retains Encoder.Encode's serialize-before-write boundary, newline,
+// single Write call, and propagation of the writer's error (not its count).
+func writeJSON(w io.Writer, value any) error {
+	data, err := jsonv2.Marshal(value, json.DefaultOptionsV1())
+	if err != nil {
+		return err
+	}
+	data = append(data, '\n')
+	_, err = w.Write(data)
+	return err
 }
