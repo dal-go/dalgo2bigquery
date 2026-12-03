@@ -3,8 +3,8 @@ module github.com/dal-go/dalgo2bigquery
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.104.1
-	github.com/dal-go/record v0.1.5
+	github.com/dal-go/dalgo v0.105.0
+	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	golang.org/x/sys v0.50.0
 	google.golang.org/api v0.317.0
 )
@@ -13,8 +13,8 @@ require (
 	cloud.google.com/go/auth v0.24.1-0.20261001053825-dbc26066f70a // indirect
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
-	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
-	github.com/bits-and-blooms/bitset v1.24.4 // indirect
+	github.com/RoaringBitmap/roaring/v2 v2.32.1 // indirect
+	github.com/bits-and-blooms/bitset v1.29.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
