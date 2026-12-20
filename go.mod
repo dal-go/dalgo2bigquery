@@ -3,7 +3,7 @@ module github.com/dal-go/dalgo2bigquery
 go 1.27.0
 
 require (
-	github.com/dal-go/dalgo v0.105.3
+	github.com/dal-go/dalgo v0.105.4
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	golang.org/x/sys v0.51.0
 	google.golang.org/api v0.319.0
